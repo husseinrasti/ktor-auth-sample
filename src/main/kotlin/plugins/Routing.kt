@@ -6,6 +6,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.*
 import model.CreateUserRequest
+import model.CreateUserResponse
 
 fun Application.configureRouting() {
     routing {
@@ -20,12 +21,7 @@ fun Application.configureRouting() {
         post("/users") {
             val request = call.receive<CreateUserRequest>()
 
-            call.respond(
-                mapOf(
-                    "message" to "User Created",
-                    "user" to request,
-                )
-            )
+            call.respond(request)
         }
     }
 }
