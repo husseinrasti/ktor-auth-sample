@@ -25,6 +25,8 @@ dependencies {
     implementation(ktorLibs.server.resources)
     implementation(ktorLibs.server.statusPages)
     implementation(libs.logback.classic)
+    implementation(libs.postgresql)
+    implementation(libs.hikariCP)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
