@@ -7,9 +7,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.*
 
-fun Application.configureRouting() {
-
-    val userService = UserService()
+fun Application.configureRouting(userService: UserService) {
 
     routing {
         get("/") {
