@@ -5,6 +5,6 @@ import plugins.configureRouting
 import plugins.configureSerialization
 
 fun Application.module() {
-    configureRouting()
     configureSerialization()
+    configureRouting()
 }

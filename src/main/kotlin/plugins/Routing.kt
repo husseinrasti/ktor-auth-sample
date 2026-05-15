@@ -1,14 +1,16 @@
 package plugins
 
 import io.ktor.server.application.*
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.*
-import model.CreateUserRequest
-import model.CreateUserResponse
+import routes.userRoutes
+import service.UserService
 
 fun Application.configureRouting() {
+
+    val userService = UserService()
+
     routing {
         get("/") {
             call.respondText("Hello World!")
@@ -18,10 +20,6 @@ fun Application.configureRouting() {
             call.respond(mapOf("status" to "UP"))
         }
 
-        post("/users") {
-            val request = call.receive<CreateUserRequest>()
-
-            call.respond(request)
-        }
+        userRoutes(userService)
     }
 }
