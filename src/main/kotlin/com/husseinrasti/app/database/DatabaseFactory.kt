@@ -1,4 +1,4 @@
-package database
+package com.husseinrasti.app.database
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource

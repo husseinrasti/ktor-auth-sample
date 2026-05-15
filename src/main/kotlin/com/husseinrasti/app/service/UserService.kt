@@ -1,7 +1,7 @@
-package service
+package com.husseinrasti.app.service
 
-import model.CreateUserRequest
-import model.User
+import com.husseinrasti.app.model.CreateUserRequest
+import com.husseinrasti.app.model.User
 import java.util.UUID
 
 class UserService {

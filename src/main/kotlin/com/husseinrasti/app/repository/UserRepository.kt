@@ -1,6 +1,6 @@
-package repository
+package com.husseinrasti.app.repository
 
-import model.User
+import com.husseinrasti.app.model.User
 import java.sql.Connection
 
 class UserRepository(private val connection: Connection) {

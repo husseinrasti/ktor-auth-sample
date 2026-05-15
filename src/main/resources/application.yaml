@@ -3,4 +3,4 @@ ktor:
     port: 8080
   application:
     modules:
-      - module.ModuleKt.module
+      - com.husseinrasti.app.ApplicationKt.module

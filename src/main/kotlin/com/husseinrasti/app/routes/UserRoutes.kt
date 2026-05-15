@@ -1,12 +1,12 @@
-package routes
+package com.husseinrasti.app.routes
 
+import com.husseinrasti.app.model.CreateUserRequest
+import com.husseinrasti.app.model.CreateUserResponse
+import com.husseinrasti.app.service.UserService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import model.CreateUserRequest
-import model.CreateUserResponse
-import service.UserService
 
 fun Route.userRoutes(userService: UserService) {
 
