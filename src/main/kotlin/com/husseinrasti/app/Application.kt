@@ -5,6 +5,7 @@ import com.husseinrasti.app.plugins.configureJWT
 import io.ktor.server.application.Application
 import com.husseinrasti.app.plugins.configureRouting
 import com.husseinrasti.app.plugins.configureSerialization
+import com.husseinrasti.app.plugins.configureStatusPage
 import com.husseinrasti.app.repository.UserRepository
 import com.husseinrasti.app.service.AuthService
 import com.husseinrasti.app.service.UserService
@@ -17,6 +18,7 @@ fun Application.module() {
     val userService = UserService(userRepository)
     val authService = AuthService(userRepository)
 
+    configureStatusPage()
     configureSerialization()
     configureJWT()
     configureRouting(
