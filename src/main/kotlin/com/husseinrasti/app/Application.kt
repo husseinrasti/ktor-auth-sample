@@ -2,6 +2,7 @@ package com.husseinrasti.app
 
 import com.husseinrasti.app.database.DatabaseFactory
 import com.husseinrasti.app.plugins.configureJWT
+import com.husseinrasti.app.plugins.configureLogging
 import io.ktor.server.application.Application
 import com.husseinrasti.app.plugins.configureRouting
 import com.husseinrasti.app.plugins.configureSerialization
@@ -18,9 +19,13 @@ fun Application.module() {
     val userService = UserService(userRepository)
     val authService = AuthService(userRepository)
 
+    // Plugins
+    configureLogging()
     configureStatusPage()
     configureSerialization()
     configureJWT()
+
+    // Routing
     configureRouting(
         userService = userService,
         authService = authService
