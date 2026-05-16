@@ -1,12 +1,11 @@
 package com.husseinrasti.app.service
 
 import com.husseinrasti.app.auth.JwtConfig
-import com.husseinrasti.app.auth.hashPassword
-import com.husseinrasti.app.auth.verifyPassword
 import com.husseinrasti.app.model.LoginRequest
 import com.husseinrasti.app.model.SignupRequest
 import com.husseinrasti.app.model.User
 import com.husseinrasti.app.repository.UserRepository
+import com.husseinrasti.app.utils.PasswordHasher
 import java.util.UUID
 
 class AuthService(private val userRepository: UserRepository) {
@@ -16,7 +15,7 @@ class AuthService(private val userRepository: UserRepository) {
             id = UUID.randomUUID().toString(),
             name = request.name,
             email = request.email,
-            passwordHash = hashPassword(request.password)
+            passwordHash = PasswordHasher.hash(request.password)
         )
 
         userRepository.create(user)
@@ -28,7 +27,7 @@ class AuthService(private val userRepository: UserRepository) {
         val user = userRepository.findByEmail(request.email)
             ?: throw RuntimeException("User not found")
 
-        if (verifyPassword(
+        if (PasswordHasher.verify(
                 password = request.password,
                 hashedPassword = user.passwordHash
             ).not()

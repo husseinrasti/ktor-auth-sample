@@ -4,7 +4,7 @@ import com.husseinrasti.app.model.AuthResponse
 import com.husseinrasti.app.model.LoginRequest
 import com.husseinrasti.app.model.SignupRequest
 import com.husseinrasti.app.service.AuthService
-import com.husseinrasti.app.validation.AuthValidator
+import com.husseinrasti.app.utils.validateSignup
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -19,7 +19,7 @@ fun Route.authRoutes(authService: AuthService) {
         post("/signup") {
             val request = call.receive<SignupRequest>()
 
-            AuthValidator.validateSignup(request)
+            validateSignup(request)
 
             val token = authService.signup(request)
 
