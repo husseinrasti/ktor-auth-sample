@@ -1,0 +1,21 @@
+package com.husseinrasti.app.model
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SignupRequest(
+    val name: String,
+    val email: String,
+    val password: String,
+)
+
+@Serializable
+data class LoginRequest(
+    val email: String,
+    val password: String,
+)
+
+@Serializable
+data class AuthResponse(
+    val accessToken: String,
+)
