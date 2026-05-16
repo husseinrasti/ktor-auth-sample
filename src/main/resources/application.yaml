@@ -4,3 +4,9 @@ ktor:
   application:
     modules:
       - com.husseinrasti.app.ApplicationKt.module
+
+jwt:
+  secret: "secret"
+  issuer: "http://0.0.0.0:8080/"
+  audience: "http://0.0.0.0:8080/users"
+  realm: "Access to 'Ktor'"

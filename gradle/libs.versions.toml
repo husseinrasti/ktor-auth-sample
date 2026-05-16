@@ -3,11 +3,15 @@ kotlin = "2.3.21"
 logback = "1.5.21"
 postgresql = "42.7.11"
 hikariCP = "7.0.2"
+jwt = "4.5.2"
+bcrypt = "0.10.2"
 
 [libraries]
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 hikariCP = { module = "com.zaxxer:HikariCP", version.ref = "hikariCP" }
+java-jwt = { module = "com.auth0:java-jwt", version.ref = "jwt" }
+bcrypt = { module = "at.favre.lib:bcrypt", version.ref = "bcrypt" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
