@@ -1,6 +1,6 @@
 package com.husseinrasti.app.plugins
 
-import com.husseinrasti.app.auth.JwtConfig
+import com.husseinrasti.app.security.JwtService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -19,7 +19,7 @@ fun Application.configureJWT() {
     install(Authentication) {
         jwt {
             realm = myRealm
-            verifier(JwtConfig.verifier())
+            verifier(JwtService.verifier())
             validate { credential ->
                 if (credential.payload.getClaim("userId").asString().isNotEmpty()) {
                     JWTPrincipal(credential.payload)

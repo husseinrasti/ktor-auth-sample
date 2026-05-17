@@ -1,17 +1,11 @@
-package com.husseinrasti.app.auth
+package com.husseinrasti.app.security
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.JWTVerifier
 import com.auth0.jwt.algorithms.Algorithm
-import java.util.*
+import java.util.Date
 
-
-object JwtConfig {
-
-    private const val SECRET_KEY = "super-secret-change-this"
-    private const val ISSUER = "ktor_backend"
-    private const val AUDIENCE = "ktor_users"
-    private const val VALIDITY_MS = 36_000_00 * 24 // 1 day
+class JwtService {
 
     private val algorithm = Algorithm.HMAC256(SECRET_KEY)
 
@@ -19,7 +13,7 @@ object JwtConfig {
         return JWT.create()
             .withIssuer(ISSUER)
             .withAudience(AUDIENCE)
-            .withClaim("userId" , userId)
+            .withClaim("userId", userId)
             .withExpiresAt(Date(System.currentTimeMillis() + VALIDITY_MS))
             .sign(algorithm)
     }
@@ -29,4 +23,12 @@ object JwtConfig {
         .withIssuer(ISSUER)
         .withAudience(AUDIENCE)
         .build()
+
+
+    companion object {
+        private const val SECRET_KEY = "super-secret-change-this"
+        private const val ISSUER = "ktor_backend"
+        private const val AUDIENCE = "ktor_users"
+        private const val VALIDITY_MS = 36_000_00 * 24 // 1 day
+    }
 }
