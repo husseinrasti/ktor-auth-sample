@@ -12,15 +12,7 @@ data class User(
 )
 
 @Serializable
-data class CreateUserRequest(
+data class UserResponse(
     val name: String,
     val email: String,
-    val password: String
-)
-
-
-@Serializable
-data class CreateUserResponse(
-    val message: String,
-    val user: User,
 )
