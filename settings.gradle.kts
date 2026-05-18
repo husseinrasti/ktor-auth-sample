@@ -1,4 +1,4 @@
-rootProject.name = "ktor-social-sample"
+rootProject.name = "ktor-auth-sample"
 
 pluginManagement {
     repositories {
