@@ -1,6 +1,9 @@
 package com.husseinrasti.app.plugins
 
-import com.husseinrasti.app.security.JwtConfig
+import com.auth0.jwt.JWT
+import com.auth0.jwt.RegisteredClaims.AUDIENCE
+import com.auth0.jwt.algorithms.Algorithm
+import com.husseinrasti.app.config.JwtConfig
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -10,21 +13,26 @@ import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.response.respond
 
 
-fun Application.configureJWT() {
-    val secret = environment.config.property("jwt.secret").getString()
-    val issuer = environment.config.property("jwt.issuer").getString()
-    val audience = environment.config.property("jwt.audience").getString()
-    val myRealm = environment.config.property("jwt.realm").getString()
-
+fun Application.configureJWT(jwtConfig: JwtConfig) {
     install(Authentication) {
         jwt {
-            realm = myRealm
-            verifier(JwtConfig.verifier())
+            realm = jwtConfig.realm
+
+            verifier(
+                JWT
+                    .require(Algorithm.HMAC256(jwtConfig.secret))
+                    .withIssuer(jwtConfig.issuer)
+                    .withAudience(jwtConfig.audience)
+                    .build()
+            )
+
             validate { credential ->
-                if (credential.payload.getClaim("userId").asString().isNotEmpty()) {
-                    JWTPrincipal(credential.payload)
-                } else null
+                val userId = credential.payload.getClaim("userId").asString()
+
+                if (userId.isNotEmpty()) JWTPrincipal(credential.payload)
+                else null
             }
+
             challenge { defaultScheme, realm ->
                 call.respond(HttpStatusCode.Unauthorized, "Token is not valid or has expired")
             }

@@ -1,8 +1,6 @@
-package com.husseinrasti.app.routes
+package com.husseinrasti.app.features.user
 
-import com.husseinrasti.app.model.UserResponse
 import com.husseinrasti.app.security.JwtUtils
-import com.husseinrasti.app.service.UserService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.jwt.JWTPrincipal

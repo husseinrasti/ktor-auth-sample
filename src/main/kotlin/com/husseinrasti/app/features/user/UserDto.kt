@@ -1,4 +1,4 @@
-package com.husseinrasti.app.model
+package com.husseinrasti.app.features.user
 
 import kotlinx.serialization.Serializable
 

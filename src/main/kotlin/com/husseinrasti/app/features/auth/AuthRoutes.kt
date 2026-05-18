@@ -1,9 +1,5 @@
-package com.husseinrasti.app.routes
+package com.husseinrasti.app.features.auth
 
-import com.husseinrasti.app.model.AuthResponse
-import com.husseinrasti.app.model.LoginRequest
-import com.husseinrasti.app.model.SignupRequest
-import com.husseinrasti.app.service.AuthService
 import com.husseinrasti.app.utils.validateSignup
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive

@@ -1,11 +1,9 @@
-package com.husseinrasti.app.service
+package com.husseinrasti.app.features.auth
 
-import com.husseinrasti.app.security.JwtService
 import com.husseinrasti.app.error.UnauthorizedException
-import com.husseinrasti.app.model.LoginRequest
-import com.husseinrasti.app.model.SignupRequest
-import com.husseinrasti.app.model.User
-import com.husseinrasti.app.repository.UserRepository
+import com.husseinrasti.app.features.user.User
+import com.husseinrasti.app.features.user.UserRepository
+import com.husseinrasti.app.security.JwtService
 import com.husseinrasti.app.utils.PasswordHasher
 import java.util.UUID
 

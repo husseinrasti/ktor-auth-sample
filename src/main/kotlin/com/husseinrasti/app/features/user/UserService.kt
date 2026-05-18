@@ -1,7 +1,6 @@
-package com.husseinrasti.app.service
+package com.husseinrasti.app.features.user
 
-import com.husseinrasti.app.model.User
-import com.husseinrasti.app.repository.UserRepository
+import com.husseinrasti.app.features.user.UserRepository
 
 class UserService(private val userRepository: UserRepository) {
 
