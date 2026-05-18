@@ -1,21 +1,25 @@
 package com.husseinrasti.app.database
 
+import com.husseinrasti.app.config.DatabaseConfig
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import javax.sql.DataSource
+import org.jetbrains.exposed.v1.jdbc.Database
 
 object DatabaseFactory {
-    fun init(): DataSource {
+    fun init(config: DatabaseConfig): Database {
+
         val config = HikariConfig().apply {
-            jdbcUrl = "jdbc:postgresql://localhost:5432/ktor_db"
-            username = "hussein"
-            password = "admin"
-            driverClassName = "org.postgresql.Driver"
+            jdbcUrl = config.url
+            username = config.user
+            password = config.password
+            driverClassName = config.driver
 
             maximumPoolSize = 10
             isAutoCommit = true
+            transactionIsolation = "TRANSACTION_REPEATABLE_READ"
         }
 
-        return HikariDataSource(config)
+        val dataSource = HikariDataSource(config)
+        return Database.connect(dataSource)
     }
 }

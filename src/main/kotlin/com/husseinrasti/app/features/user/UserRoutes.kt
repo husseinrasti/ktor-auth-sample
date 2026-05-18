@@ -7,6 +7,7 @@ import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.principal
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import java.util.UUID
 
 fun Route.userRoutes(userService: UserService) {
 
@@ -18,7 +19,7 @@ fun Route.userRoutes(userService: UserService) {
                 val userId = JwtUtils.getUserIdFromToken(principal)
                     ?: return@get call.respond(HttpStatusCode.Unauthorized)
 
-                val user = userService.findById(userId)
+                val user = userService.findById(UUID.fromString(userId))
                     ?: return@get call.respond(HttpStatusCode.NotFound)
 
                 call.respond(

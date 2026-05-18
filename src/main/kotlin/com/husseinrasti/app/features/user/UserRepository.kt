@@ -1,61 +1,50 @@
 package com.husseinrasti.app.features.user
 
-import java.sql.Connection
+import com.husseinrasti.app.database.dbQuery
+import com.husseinrasti.app.database.tables.UsersTable
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import java.util.UUID
 
-class UserRepository(private val connection: Connection) {
+class UserRepository {
 
-    fun create(user: User): User {
-        val sql = """
-            INSERT INTO users(id , name , email , password) 
-            VALUES (?, ?, ?, ?)
-        """.trimIndent()
+    fun create(user: User) = dbQuery {
+        UsersTable.insert {
+            it[UsersTable.name] = user.name
+            it[UsersTable.email] = user.email
+            it[UsersTable.password] = user.passwordHash
 
-        connection.prepareStatement(sql).use { statement ->
-            statement.setString(1, user.id)
-            statement.setString(2, user.name)
-            statement.setString(3, user.email)
-            statement.setString(4, user.passwordHash)
-            statement.executeUpdate()
-        }
-
-        return user
-    }
-
-    fun findById(id: String): User? {
-        val sql = "SELECT * FROM users WHERE id = ?"
-
-        connection.prepareStatement(sql).use { statement ->
-            statement.setString(1, id)
-
-            val resultSet = statement.executeQuery()
-
-            return if (resultSet.next()) {
-                User(
-                    id = resultSet.getString("id"),
-                    name = resultSet.getString("name"),
-                    email = resultSet.getString("email"),
-                    passwordHash = resultSet.getString("password"),
-                )
-            } else null
         }
     }
 
-    fun findByEmail(email: String): User? {
-        val sql = "SELECT * FROM users WHERE email = ?"
-
-        connection.prepareStatement(sql).use { statement ->
-            statement.setString(1, email)
-
-            val resultSet = statement.executeQuery()
-
-            return if (resultSet.next()) {
+    fun findById(userId: UUID): User? = dbQuery {
+        UsersTable
+            .selectAll()
+            .where { UsersTable.id eq userId }
+            .map {
                 User(
-                    id = resultSet.getString("id"),
-                    name = resultSet.getString("name"),
-                    email = resultSet.getString("email"),
-                    passwordHash = resultSet.getString("password"),
+                    id = it[UsersTable.id].toString(),
+                    name = it[UsersTable.name],
+                    email = it[UsersTable.email],
+                    passwordHash = it[UsersTable.password],
                 )
-            } else null
-        }
+            }
+            .singleOrNull()
+    }
+
+    fun findByEmail(email: String): User? = dbQuery {
+        UsersTable
+            .selectAll()
+            .where { UsersTable.email eq email }
+            .map {
+                User(
+                    id = it[UsersTable.id].toString(),
+                    name = it[UsersTable.name],
+                    email = it[UsersTable.email],
+                    passwordHash = it[UsersTable.password],
+                )
+            }
+            .singleOrNull()
     }
 }

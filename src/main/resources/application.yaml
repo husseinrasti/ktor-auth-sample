@@ -10,3 +10,9 @@ jwt:
   issuer: "http://0.0.0.0:8080/"
   audience: "http://0.0.0.0:8080/users"
   realm: "Access to 'Ktor'"
+
+database:
+  url : "jdbc:postgresql://localhost:5432/ktor_db"
+  username : "hussein"
+  password : "admin"
+  driver : "org.postgresql.Driver"

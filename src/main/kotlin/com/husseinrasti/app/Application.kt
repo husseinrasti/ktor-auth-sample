@@ -1,6 +1,7 @@
 package com.husseinrasti.app
 
 import com.husseinrasti.app.config.AppConfig
+import com.husseinrasti.app.database.DatabaseFactory
 import com.husseinrasti.app.di.AppModule
 import com.husseinrasti.app.plugins.configureJWT
 import com.husseinrasti.app.plugins.configureLogging
@@ -10,6 +11,9 @@ import com.husseinrasti.app.plugins.configureSerialization
 import com.husseinrasti.app.plugins.configureStatusPage
 
 fun Application.module() {
+
+    val dbConfig = AppConfig.database(this)
+    DatabaseFactory.init(dbConfig)
 
     val appModule = AppModule(this)
 

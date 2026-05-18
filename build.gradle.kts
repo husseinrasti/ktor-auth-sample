@@ -31,6 +31,9 @@ dependencies {
     implementation(libs.hikariCP)
     implementation(libs.java.jwt)
     implementation(libs.bcrypt)
+    implementation(libs.exposed.core)
+    implementation(libs.exposed.dao)
+    implementation(libs.exposed.jdbc)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

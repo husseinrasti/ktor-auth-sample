@@ -14,4 +14,15 @@ object AppConfig {
             issuer = config.property("jwt.issuer").getString(),
         )
     }
+
+    fun database(application: Application): DatabaseConfig {
+        val config = application.environment.config
+
+        return DatabaseConfig(
+            url = config.property("database.url").getString(),
+            driver = config.property("database.driver").getString(),
+            user = config.property("database.username").getString(),
+            password = config.property("database.password").getString(),
+        )
+    }
 }

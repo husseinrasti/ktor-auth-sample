@@ -9,13 +9,10 @@ import com.husseinrasti.app.features.user.UserService
 import io.ktor.server.application.Application
 
 class AppModule(application: Application) {
-    private val dataSource = DatabaseFactory.init()
-    private val connection = dataSource.connection
-
     private val jwtConfig = AppConfig.jwt(application)
 
     val jwtService = JwtService(jwtConfig)
-    val userRepository = UserRepository(connection)
+    val userRepository = UserRepository()
     val userService = UserService(userRepository)
     val authService = AuthService(
         userRepository = userRepository,
