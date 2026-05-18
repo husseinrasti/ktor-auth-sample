@@ -4,7 +4,6 @@ import com.husseinrasti.app.error.*
 import com.husseinrasti.app.model.ApiError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
-import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 
@@ -34,7 +33,10 @@ fun Application.configureStatusPage() {
         exception<BadRequestException> { call, cause ->
             call.respond(
                 status = HttpStatusCode.BadRequest,
-                message = cause.message ?: "Bad Request"
+                message = ApiError(
+                    error = "BAD_REQUEST",
+                    message = cause.message ?: "Bad Request"
+                )
             )
         }
 

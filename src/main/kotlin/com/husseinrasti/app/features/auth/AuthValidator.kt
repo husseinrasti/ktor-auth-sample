@@ -1,7 +1,6 @@
-package com.husseinrasti.app.utils
+package com.husseinrasti.app.features.auth
 
 import com.husseinrasti.app.error.BadRequestException
-import com.husseinrasti.app.features.auth.SignupRequest
 
 fun validateSignup(request: SignupRequest) {
     if (request.email.isBlank()) {

@@ -1,7 +1,6 @@
 package com.husseinrasti.app.plugins
 
 import com.auth0.jwt.JWT
-import com.auth0.jwt.RegisteredClaims.AUDIENCE
 import com.auth0.jwt.algorithms.Algorithm
 import com.husseinrasti.app.config.JwtConfig
 import io.ktor.http.HttpStatusCode

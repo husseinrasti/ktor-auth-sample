@@ -16,3 +16,8 @@ data class UserResponse(
     val name: String,
     val email: String,
 )
+
+fun User.toResponse() = UserResponse(
+    name = name,
+    email = email,
+)
