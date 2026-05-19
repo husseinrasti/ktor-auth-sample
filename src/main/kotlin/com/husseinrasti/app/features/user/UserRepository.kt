@@ -16,7 +16,6 @@ class UserRepository {
             it[UsersTable.name] = user.name
             it[UsersTable.email] = user.email
             it[UsersTable.password] = user.passwordHash
-
         }
     }
 

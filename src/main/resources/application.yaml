@@ -10,6 +10,8 @@ jwt:
   issuer: "http://0.0.0.0:8080/"
   audience: "http://0.0.0.0:8080/users"
   realm: "Access to 'Ktor'"
+  refresh_expire: "604800"
+  access_expire: "86400"
 
 database:
   url : "jdbc:postgresql://localhost:5432/ktor_db"

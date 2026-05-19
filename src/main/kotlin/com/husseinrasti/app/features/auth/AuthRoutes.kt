@@ -1,5 +1,6 @@
 package com.husseinrasti.app.features.auth
 
+import com.husseinrasti.app.error.BadRequestException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -14,16 +15,34 @@ fun Route.authRoutes(authService: AuthService) {
         post("/signup") {
             val request = call.receive<SignupRequest>()
 
-            val token = authService.signup(request)
+            authService.signup(request)
 
-            call.respond(HttpStatusCode.OK, AuthResponse(accessToken = token))
+            call.respond(HttpStatusCode.Created)
         }
 
         post("/login") {
             val request = call.receive<LoginRequest>()
-            val token = authService.login(request)
+            val authResponse = authService.login(request)
 
-            call.respond(HttpStatusCode.OK, AuthResponse(accessToken = token))
+            call.respond(status = HttpStatusCode.OK, message = authResponse)
+        }
+
+        post("/logout") {
+            val refreshToken = call.request.queryParameters["refresh_token"]
+                ?: throw BadRequestException("Refresh token required")
+
+            authService.logout(refreshToken)
+
+            call.respond(HttpStatusCode.NoContent)
+        }
+
+        post("/refresh") {
+            val refreshToken = call.request.queryParameters["refresh_token"]
+                ?: throw BadRequestException("Refresh token required")
+
+            val authResponse = authService.refresh(refreshToken)
+
+            call.respond(status = HttpStatusCode.OK, message = authResponse)
         }
     }
 }

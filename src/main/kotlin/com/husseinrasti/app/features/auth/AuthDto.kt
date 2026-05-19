@@ -18,4 +18,6 @@ data class LoginRequest(
 @Serializable
 data class AuthResponse(
     val accessToken: String,
+    val refreshToken: String,
+    val expiresAt: Long,
 )

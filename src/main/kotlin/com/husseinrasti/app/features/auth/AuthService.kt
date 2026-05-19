@@ -6,30 +6,27 @@ import com.husseinrasti.app.features.user.User
 import com.husseinrasti.app.features.user.UserRepository
 import com.husseinrasti.app.security.JwtService
 import com.husseinrasti.app.utils.PasswordHasher
-import java.util.UUID
 
 class AuthService(
     private val userRepository: UserRepository,
     private val jwtService: JwtService
 ) {
 
-    fun signup(request: SignupRequest): String {
+    fun signup(request: SignupRequest) {
 
         validateSignup(request)
 
         val user = User(
-            id = UUID.randomUUID().toString(),
+            id = "",
             name = request.name,
             email = request.email,
             passwordHash = PasswordHasher.hash(request.password)
         )
 
         userRepository.create(user)
-
-        return jwtService.generateToken(user.id)
     }
 
-    fun login(request: LoginRequest): String {
+    fun login(request: LoginRequest): AuthResponse {
         val user = userRepository.findByEmail(request.email)
             ?: throw NotFoundException("User not found")
 
@@ -42,6 +39,32 @@ class AuthService(
             throw UnauthorizedException("Invalid credentials")
         }
 
-        return jwtService.generateToken(user.id)
+        val accessToken = jwtService.generateToken(user.id)
+        val refreshToken = jwtService.generateRefreshToken()
+
+        jwtService.saveRefreshToken(userId = user.id, refreshToken = refreshToken)
+
+        return AuthResponse(
+            accessToken = accessToken.first,
+            refreshToken = refreshToken,
+            expiresAt = accessToken.second,
+        )
+    }
+
+    fun refresh(refreshToken: String): AuthResponse {
+        val userId = jwtService.validateRefreshToken(refreshToken)
+            ?: throw UnauthorizedException("Invalid credentials")
+
+        val accessToken = jwtService.generateToken(userId)
+
+        return AuthResponse(
+            accessToken = accessToken.first,
+            refreshToken = refreshToken,
+            expiresAt = accessToken.second,
+        )
+    }
+
+    fun logout(accessToken: String) {
+        jwtService.deleteRefreshToken(accessToken)
     }
 }
