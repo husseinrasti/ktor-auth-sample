@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.exposed.core)
     implementation(libs.exposed.dao)
     implementation(libs.exposed.jdbc)
+    implementation(libs.redis.jedis)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
