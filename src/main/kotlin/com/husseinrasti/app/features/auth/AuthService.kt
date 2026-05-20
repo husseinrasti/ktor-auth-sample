@@ -4,12 +4,12 @@ import com.husseinrasti.app.error.NotFoundException
 import com.husseinrasti.app.error.UnauthorizedException
 import com.husseinrasti.app.features.user.User
 import com.husseinrasti.app.features.user.UserRepository
-import com.husseinrasti.app.security.JwtService
+import com.husseinrasti.app.security.TokenService
 import com.husseinrasti.app.utils.PasswordHasher
 
 class AuthService(
     private val userRepository: UserRepository,
-    private val jwtService: JwtService
+    private val tokenService: TokenService
 ) {
 
     fun signup(request: SignupRequest) {
@@ -39,10 +39,10 @@ class AuthService(
             throw UnauthorizedException("Invalid credentials")
         }
 
-        val accessToken = jwtService.generateToken(user.id)
-        val refreshToken = jwtService.generateRefreshToken()
+        val accessToken = tokenService.generateToken(user.id)
+        val refreshToken = tokenService.generateRefreshToken()
 
-        jwtService.saveRefreshToken(userId = user.id, refreshToken = refreshToken)
+        tokenService.saveRefreshToken(userId = user.id, refreshToken = refreshToken)
 
         return AuthResponse(
             accessToken = accessToken.first,
@@ -52,19 +52,18 @@ class AuthService(
     }
 
     fun refresh(refreshToken: String): AuthResponse {
-        val userId = jwtService.validateRefreshToken(refreshToken)
-            ?: throw UnauthorizedException("Invalid credentials")
+        val (userId, newToken) = tokenService.validateAndRotate(refreshToken)
 
-        val accessToken = jwtService.generateToken(userId)
+        val (accessToken, expiresAt) = tokenService.generateToken(userId)
 
         return AuthResponse(
-            accessToken = accessToken.first,
-            refreshToken = refreshToken,
-            expiresAt = accessToken.second,
+            accessToken = accessToken,
+            refreshToken = newToken,
+            expiresAt = expiresAt,
         )
     }
 
     fun logout(accessToken: String) {
-        jwtService.deleteRefreshToken(accessToken)
+        tokenService.deleteRefreshToken(accessToken)
     }
 }

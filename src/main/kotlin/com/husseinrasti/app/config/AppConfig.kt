@@ -12,8 +12,8 @@ object AppConfig {
             audience = config.property("jwt.audience").getString(),
             realm = config.property("jwt.realm").getString(),
             issuer = config.property("jwt.issuer").getString(),
-            refreshTokenExpireAt = config.property("jwt.refresh_expire").getString().toLong(),
-            accessTokenExpireAt = config.property("jwt.access_expire").getString().toLong()
+            refreshTokenExpiresAt = config.property("jwt.refresh_expire").getString().toLong(),
+            accessTokenExpiresAt = config.property("jwt.access_expire").getString().toLong()
         )
     }
 

@@ -3,7 +3,7 @@ package com.husseinrasti.app.database.redis
 import redis.clients.jedis.Jedis
 import redis.clients.jedis.params.SetParams
 
-object RedisConfig {
+object RedisClient {
 
     private val jedis = Jedis("localhost", 6379)
 
