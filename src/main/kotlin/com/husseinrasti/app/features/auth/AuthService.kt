@@ -26,7 +26,7 @@ class AuthService(
         userRepository.create(user)
     }
 
-    fun login(request: LoginRequest): AuthResponse {
+    fun login(request: LoginRequest, userAgent: String?, ip: String): AuthResponse {
         val user = userRepository.findByEmail(request.email)
             ?: throw NotFoundException("User not found")
 
@@ -39,15 +39,17 @@ class AuthService(
             throw UnauthorizedException("Invalid credentials")
         }
 
-        val accessToken = tokenService.generateToken(user.id)
-        val refreshToken = tokenService.generateRefreshToken()
-
-        tokenService.saveRefreshToken(userId = user.id, refreshToken = refreshToken)
+        val (accessToken, expiresAt) = tokenService.generateToken(user.id)
+        val (refreshToken , _) = tokenService.createSession(
+            userId = user.id,
+            userAgent = userAgent,
+            ip = ip,
+        )
 
         return AuthResponse(
-            accessToken = accessToken.first,
+            accessToken = accessToken,
             refreshToken = refreshToken,
-            expiresAt = accessToken.second,
+            expiresAt = expiresAt,
         )
     }
 
@@ -64,6 +66,6 @@ class AuthService(
     }
 
     fun logout(accessToken: String) {
-        tokenService.deleteRefreshToken(accessToken)
+        tokenService.deleteSessionByRefreshToken(accessToken)
     }
 }

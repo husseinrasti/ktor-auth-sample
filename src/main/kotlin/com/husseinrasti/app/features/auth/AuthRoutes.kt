@@ -2,6 +2,7 @@ package com.husseinrasti.app.features.auth
 
 import com.husseinrasti.app.error.BadRequestException
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.plugins.origin
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -22,7 +23,11 @@ fun Route.authRoutes(authService: AuthService) {
 
         post("/login") {
             val request = call.receive<LoginRequest>()
-            val authResponse = authService.login(request)
+
+            val userAgent = call.request.headers["User-Agent"]
+            val ip = call.request.origin.remoteHost
+
+            val authResponse = authService.login(request = request, userAgent = userAgent, ip = ip)
 
             call.respond(status = HttpStatusCode.OK, message = authResponse)
         }

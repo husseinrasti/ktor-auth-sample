@@ -3,6 +3,7 @@ package com.husseinrasti.app.plugins
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.husseinrasti.app.config.JwtConfig
+import com.husseinrasti.app.model.ApiError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -33,7 +34,13 @@ fun Application.configureJWT(jwtConfig: JwtConfig) {
             }
 
             challenge { defaultScheme, realm ->
-                call.respond(HttpStatusCode.Unauthorized, "Token is not valid or has expired")
+                call.respond(
+                    status = HttpStatusCode.Unauthorized,
+                    message = ApiError(
+                        error = "UNAUTHORIZED",
+                        message = "Token is not valid or has expired"
+                    )
+                )
             }
         }
     }

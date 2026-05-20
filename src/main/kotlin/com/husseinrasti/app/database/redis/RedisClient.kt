@@ -1,11 +1,14 @@
 package com.husseinrasti.app.database.redis
 
+import kotlinx.serialization.json.Json
 import redis.clients.jedis.Jedis
 import redis.clients.jedis.params.SetParams
 
 object RedisClient {
 
     private val jedis = Jedis("localhost", 6379)
+
+    val json = Json { ignoreUnknownKeys = true }
 
     fun set(key: String, value: String, ttlSeconds: Long) {
         jedis.set(key, value, SetParams().ex(ttlSeconds))
@@ -17,6 +20,16 @@ object RedisClient {
 
     fun delete(key: String) {
         jedis.del(key)
+    }
+
+    inline fun <reified T> setJson(key: String, value: T, ttlSeconds: Long) {
+        val jsonValue = json.encodeToString(value)
+        set(key = key, value = jsonValue, ttlSeconds = ttlSeconds)
+    }
+
+    inline fun <reified T> getJson(key: String): T? {
+        val value = get(key) ?: return null
+        return json.decodeFromString(value)
     }
 
 }
