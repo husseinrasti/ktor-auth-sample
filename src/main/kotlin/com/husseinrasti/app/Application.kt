@@ -26,6 +26,7 @@ fun Application.module() {
     // Routing
     configureRouting(
         userService = appModule.userService,
-        authService = appModule.authService
+        authService = appModule.authService,
+        tokenService = appModule.tokenService,
     )
 }

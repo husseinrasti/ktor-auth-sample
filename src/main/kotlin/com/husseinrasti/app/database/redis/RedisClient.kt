@@ -22,6 +22,18 @@ object RedisClient {
         jedis.del(key)
     }
 
+    fun sadd(key: String, value: String) {
+        jedis.sadd(key, value)
+    }
+
+    fun smembers(key: String): Set<String> {
+        return jedis.smembers(key)
+    }
+
+    fun srem(key: String, value: String) {
+        jedis.srem(key, value)
+    }
+
     inline fun <reified T> setJson(key: String, value: T, ttlSeconds: Long) {
         val jsonValue = json.encodeToString(value)
         set(key = key, value = jsonValue, ttlSeconds = ttlSeconds)

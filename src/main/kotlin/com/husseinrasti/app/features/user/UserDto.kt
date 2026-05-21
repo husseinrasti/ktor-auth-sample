@@ -13,11 +13,13 @@ data class User(
 
 @Serializable
 data class UserResponse(
+    val id: String,
     val name: String,
     val email: String,
 )
 
 fun User.toResponse() = UserResponse(
+    id = id,
     name = name,
     email = email,
 )
