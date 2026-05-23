@@ -8,7 +8,7 @@ object AppConfig {
         val config = application.environment.config
 
         return JwtConfig(
-            secret = config.property("jwt.secret").getString(),
+            secret = System.getenv("JWT_SECRET"),
             audience = config.property("jwt.audience").getString(),
             realm = config.property("jwt.realm").getString(),
             issuer = config.property("jwt.issuer").getString(),
@@ -21,10 +21,10 @@ object AppConfig {
         val config = application.environment.config
 
         return DatabaseConfig(
-            url = config.property("database.url").getString(),
+            url = System.getenv("DATABASE_URL"),
             driver = config.property("database.driver").getString(),
-            user = config.property("database.username").getString(),
-            password = config.property("database.password").getString(),
+            user = System.getenv("DATABASE_USERNAME"),
+            password = System.getenv("DATABASE_PASSWORD"),
         )
     }
 }
