@@ -7,19 +7,29 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.koin.core.annotation.Singleton
 import java.util.UUID
 
-class UserRepository {
+interface UserRepository {
+    fun create(user: User): Boolean
+    fun findById(userId: UUID): User?
+    fun findByEmail(email: String): User?
+    fun findAll(offset: Long, limit: Int): List<User>
+    fun findFiltered(email: String?, sortDesc: Boolean): List<User>
+}
 
-    fun create(user: User) = dbQuery {
+@Singleton
+class UserRepositoryImpl : UserRepository {
+
+    override fun create(user: User): Boolean = dbQuery {
         UsersTable.insert {
             it[UsersTable.name] = user.name
             it[UsersTable.email] = user.email
             it[UsersTable.password] = user.passwordHash
-        }
+        }.isIgnore
     }
 
-    fun findById(userId: UUID): User? = dbQuery {
+    override fun findById(userId: UUID): User? = dbQuery {
         UsersTable
             .selectAll()
             .where { UsersTable.id eq userId }
@@ -34,7 +44,7 @@ class UserRepository {
             .singleOrNull()
     }
 
-    fun findByEmail(email: String): User? = dbQuery {
+    override fun findByEmail(email: String): User? = dbQuery {
         UsersTable
             .selectAll()
             .where { UsersTable.email eq email }
@@ -49,7 +59,7 @@ class UserRepository {
             .singleOrNull()
     }
 
-    fun findAll(offset: Long, limit: Int): List<User> = dbQuery {
+    override fun findAll(offset: Long, limit: Int): List<User> = dbQuery {
         UsersTable
             .selectAll()
             .limit(limit)
@@ -64,7 +74,7 @@ class UserRepository {
             }
     }
 
-    fun findFiltered(email: String?, sortDesc: Boolean): List<User> = dbQuery {
+    override fun findFiltered(email: String?, sortDesc: Boolean): List<User> = dbQuery {
         val query = UsersTable.selectAll()
 
         if (email.isNullOrEmpty().not()) {

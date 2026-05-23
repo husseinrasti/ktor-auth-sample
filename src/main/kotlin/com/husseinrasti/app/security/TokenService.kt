@@ -6,14 +6,28 @@ import com.husseinrasti.app.config.JwtConfig
 import com.husseinrasti.app.database.redis.RedisClient
 import com.husseinrasti.app.error.UnauthorizedException
 import com.husseinrasti.app.features.session.Session
+import org.koin.core.annotation.Provided
+import org.koin.core.annotation.Singleton
 import java.util.Date
 import java.util.UUID
 
-class TokenService(
-    private val config: JwtConfig
-) {
+interface TokenService {
+    fun generateToken(userId: String): Pair<String, Long>
+    fun validateAndRotate(oldToken: String): Pair<String, String>
+    fun createSession(userId: String, userAgent: String?, ip: String): Pair<String, String>
+    fun getUserSession(userId: String): List<Session>
+    fun deleteSessionByRefreshToken(refreshToken: String)
+    fun deleteSession(sessionId: String)
+    fun deleteAllUserSessions(userId: String)
+}
 
-    fun generateToken(userId: String): Pair<String, Long> {
+@Singleton
+class TokenServiceImpl(
+    @Provided private val config: JwtConfig,
+    private val redisClient: RedisClient,
+) : TokenService {
+
+    override fun generateToken(userId: String): Pair<String, Long> {
         val token = JWT.create()
             .withIssuer(config.issuer)
             .withAudience(config.audience)
@@ -24,27 +38,27 @@ class TokenService(
         return token to config.accessTokenExpiresAt
     }
 
-    fun generateRefreshToken(): String {
+    private fun generateRefreshToken(): String {
         return UUID.randomUUID().toString()
     }
 
-    fun saveRefreshToken(value: String, refreshToken: String) {
-        RedisClient.set(
+    private fun saveRefreshToken(value: String, refreshToken: String) {
+        redisClient.set(
             key = "refresh:$refreshToken",
             value = value,
             ttlSeconds = config.refreshTokenExpiresAt
         )
     }
 
-    fun deleteRefreshToken(token: String) {
-        RedisClient.delete("refresh:$token")
+    private fun deleteRefreshToken(token: String) {
+        redisClient.delete("refresh:$token")
     }
 
-    fun validateAndRotate(oldToken: String): Pair<String, String> {
-        val sessionId = RedisClient.get("refresh:$oldToken")
+    override fun validateAndRotate(oldToken: String): Pair<String, String> {
+        val sessionId = redisClient.get("refresh:$oldToken")
             ?: throw UnauthorizedException("Invalid refresh token")
 
-        val session = RedisClient.getJson<Session>("session:$sessionId")
+        val session = redisClient.getJson<Session>("session:$sessionId")
             ?: throw UnauthorizedException("Session expired")
 
         // delete old
@@ -59,7 +73,7 @@ class TokenService(
         return session.userId to newToken
     }
 
-    fun createSession(userId: String, userAgent: String?, ip: String): Pair<String, String> {
+    override fun createSession(userId: String, userAgent: String?, ip: String): Pair<String, String> {
         val sessionId = UUID.randomUUID().toString()
         val refreshToken = generateRefreshToken()
 
@@ -82,45 +96,45 @@ class TokenService(
         return refreshToken to sessionId
     }
 
-    fun getUserSession(userId: String): List<Session> {
-        val sessionIds = RedisClient.smembers("user_sessions:$userId")
+    override fun getUserSession(userId: String): List<Session> {
+        val sessionIds = redisClient.smembers("user_sessions:$userId")
 
         return sessionIds.mapNotNull { sessionId ->
-            RedisClient.getJson<Session>("session:$sessionId")
+            redisClient.getJson<Session>("session:$sessionId")
         }
     }
 
     private fun saveSession(id: String, obj: Session) {
-        RedisClient.setJson(
+        redisClient.setJson(
             key = "session:$id",
             value = obj,
             ttlSeconds = config.refreshTokenExpiresAt
         )
-        RedisClient.sadd("user_sessions:${obj.userId}", id)
+        redisClient.sadd("user_sessions:${obj.userId}", id)
     }
 
-    fun deleteSessionByRefreshToken(refreshToken: String) {
-        val sessionId = RedisClient.get("refresh:$refreshToken") ?: return
+    override fun deleteSessionByRefreshToken(refreshToken: String) {
+        val sessionId = redisClient.get("refresh:$refreshToken") ?: return
 
         deleteRefreshToken(refreshToken)
-        RedisClient.delete("session:$sessionId")
+        redisClient.delete("session:$sessionId")
     }
 
-    fun deleteSession(sessionId: String) {
-        val session = RedisClient.getJson<Session>("session:$sessionId") ?: return
+    override fun deleteSession(sessionId: String) {
+        val session = redisClient.getJson<Session>("session:$sessionId") ?: return
 
-        RedisClient.delete("session:$sessionId")
-        RedisClient.delete("refresh:${session.refreshToken}")
-        RedisClient.srem(key = "user_sessions:${session.userId}", value = sessionId)
+        redisClient.delete("session:$sessionId")
+        redisClient.delete("refresh:${session.refreshToken}")
+        redisClient.srem(key = "user_sessions:${session.userId}", value = sessionId)
     }
 
-    fun deleteAllUserSessions(userId: String) {
-        val sessionIds = RedisClient.smembers("user_sessions:$userId")
+    override fun deleteAllUserSessions(userId: String) {
+        val sessionIds = redisClient.smembers("user_sessions:$userId")
 
         sessionIds.forEach { sessionId ->
             deleteSession(sessionId)
         }
 
-        RedisClient.delete("user_sessions:$userId")
+        redisClient.delete("user_sessions:$userId")
     }
 }

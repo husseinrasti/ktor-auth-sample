@@ -2,7 +2,7 @@ package com.husseinrasti.app.plugins
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import com.husseinrasti.app.config.JwtConfig
+import com.husseinrasti.app.config.jwtConfig
 import com.husseinrasti.app.model.ApiError
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -13,7 +13,10 @@ import io.ktor.server.auth.jwt.jwt
 import io.ktor.server.response.respond
 
 
-fun Application.configureJWT(jwtConfig: JwtConfig) {
+fun Application.configureJWT() {
+
+    val jwtConfig = jwtConfig()
+
     install(Authentication) {
         jwt {
             realm = jwtConfig.realm
