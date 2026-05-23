@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(ktorLibs.plugins.ktor)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.koin.compiler)
 }
 
 group = "com.husseinrasti.app"
@@ -35,6 +36,10 @@ dependencies {
     implementation(libs.exposed.dao)
     implementation(libs.exposed.jdbc)
     implementation(libs.redis.jedis)
+
+    implementation(libs.koin.ktor)
+    implementation(libs.koin.logger)
+    implementation(libs.koin.annotations)
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

@@ -6,8 +6,8 @@ import com.zaxxer.hikari.HikariDataSource
 import org.jetbrains.exposed.v1.jdbc.Database
 
 object DatabaseFactory {
-    fun init(config: DatabaseConfig): Database {
 
+    fun init(config: DatabaseConfig): Database {
         val config = HikariConfig().apply {
             jdbcUrl = config.url
             username = config.user

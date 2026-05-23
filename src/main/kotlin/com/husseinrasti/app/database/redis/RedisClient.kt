@@ -1,10 +1,12 @@
 package com.husseinrasti.app.database.redis
 
 import kotlinx.serialization.json.Json
+import org.koin.core.annotation.Singleton
 import redis.clients.jedis.Jedis
 import redis.clients.jedis.params.SetParams
 
-object RedisClient {
+@Singleton
+class RedisClient {
 
     private val jedis = Jedis("localhost", 6379)
 

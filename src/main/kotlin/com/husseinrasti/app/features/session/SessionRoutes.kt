@@ -13,9 +13,13 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
+import org.koin.ktor.ext.inject
 
 
-fun Route.sessionRoutes(tokenService: TokenService) {
+fun Route.sessionRoutes() {
+
+    val tokenService by inject<TokenService>()
+
     authenticate {
         route("/sessions") {
             get {
