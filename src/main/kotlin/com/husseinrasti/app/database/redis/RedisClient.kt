@@ -6,7 +6,12 @@ import redis.clients.jedis.params.SetParams
 
 object RedisClient {
 
-    private val jedis = Jedis("localhost", 6379)
+
+    val host = System.getenv("REDIS_HOST").toString()
+
+    val port = System.getenv("REDIS_PORT").toInt()
+
+    private val jedis = Jedis(host, port)
 
     val json = Json { ignoreUnknownKeys = true }
 
